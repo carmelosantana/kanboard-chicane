@@ -17,17 +17,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--backgr
 #hud .driver .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted-foreground, #8b949e); }
 #hud .driver.on .dot { background: var(--success, #3fb950); box-shadow: 0 0 6px var(--success, #3fb950); }
 #hud .driver.off .dot { background: var(--muted, #484f58); }
-#hud .driver .agent { font-style: normal; font-size: 10px; margin-left: 6px; padding: 0 4px; border-radius: 3px; background: var(--accent, #8957e5); }
+#hud .driver .agent { font-style: normal; font-size: 10px; margin-left: 6px; padding: 0 4px; border-radius: 3px; background: #8957e5; } /* Matches the purple agent wing in race.js. */
 #hud .driver .lvl { float: right; font-size: 11px; opacity: .7; }
 #hud .driver .task { font-size: 11px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #hud .hazards { display: grid; gap: 3px; margin-top: 8px; font-size: 11px; }
 #hud .hz { display: flex; align-items: center; gap: 6px; }
 #hud .hz .hint { flex: 1; opacity: .6; }
-#hud .hz .swatch { width: 7px; height: 7px; border-radius: 50%; } /* Fallbacks match the minimap dots. */
-#hud .hz-pothole .swatch { background: var(--muted-foreground, #d0d7de); }
-#hud .hz-debris .swatch { background: var(--chart-4, #ff8c1a); }
-#hud .hz-wreck .swatch { background: var(--destructive-text, #ff4d4d); }
-#hud .hz-slick .swatch { background: var(--chart-5, #b392f0); }
+#hud .hz .swatch { width: 7px; height: 7px; border-radius: 50%; }
+/* Hazard swatches must match the minimap dots in race.js HZ. */
+#hud .hz-pothole .swatch { background: #d0d7de; }
+#hud .hz-debris .swatch { background: #ff8c1a; }
+#hud .hz-wreck .swatch { background: #ff4d4d; }
+#hud .hz-slick .swatch { background: #b392f0; }
 #hud .hz.none { opacity: .45; }
 #hud .hud-expired, #hud .hud-failed { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: calc(100% - 32px); pointer-events: auto;
   padding: 16px 24px; border-radius: 10px; background: var(--card, rgba(13, 17, 23, .94)); border: 1px solid var(--border, rgba(255, 255, 255, .2)); font-size: 16px; font-weight: 600; text-align: center; }

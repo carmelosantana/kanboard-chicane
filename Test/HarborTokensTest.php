@@ -7,8 +7,7 @@ use KanboardTests\units\Base;
 class HarborTokensTest extends Base
 {
     private const KIT_TOKENS = [
-        'accent', 'background', 'border', 'card', 'chart-2', 'chart-4', 'chart-5',
-        'destructive-text', 'foreground', 'highlight', 'muted', 'muted-foreground',
+        'background', 'border', 'card', 'chart-2', 'foreground', 'highlight', 'muted', 'muted-foreground',
         'row-line', 'success', 'warning',
     ];
 
@@ -23,8 +22,22 @@ class HarborTokensTest extends Base
         }
 
         $css = self::stripComments(file_get_contents(__DIR__.'/../Assets/css/race.css'));
+        $artColours = [
+            '#hud .hz-pothole .swatch' => ['#d0d7de', 'must match race.js HZ'],
+            '#hud .hz-debris .swatch' => ['#ff8c1a', 'must match race.js HZ'],
+            '#hud .hz-wreck .swatch' => ['#ff4d4d', 'must match race.js HZ'],
+            '#hud .hz-slick .swatch' => ['#b392f0', 'must match race.js HZ'],
+            '#hud .driver .agent' => ['#8957e5', 'must match the purple agent wing in race.js'],
+        ];
+        $chromeCss = $css;
+        foreach ($artColours as $selector => [$hex, $reason]) {
+            $declaration = '~^(\h*'.preg_quote($selector, '~').'\s*\{(?:[^{}]*;)?\s*)background:\s*'.$hex.'(?=\s*[;}])~m';
+            $chromeCss = preg_replace($declaration, '$1background: currentColor', $chromeCss, -1, $matches);
+            $this->assertSame(1, $matches, "$selector must use $hex and $reason.");
+        }
+
         $kitTokens = implode('|', self::KIT_TOKENS);
-        $outsideVar = preg_replace('~\bvar\(\s*--(?:'.$kitTokens.')\s*,[^()]*(?:\([^()]*\)[^()]*)*\)~', 'var()', $css);
+        $outsideVar = preg_replace('~\bvar\(\s*--(?:'.$kitTokens.')\s*,[^()]*(?:\([^()]*\)[^()]*)*\)~', 'var()', $chromeCss);
         $this->assertDoesNotMatchRegularExpression(
             '~#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(~i',
             $outsideVar,
