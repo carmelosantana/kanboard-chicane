@@ -12,6 +12,7 @@
         { "plugin": "Presence", "min_version": "1.0.0", "reason": "shows which project members are online beside the track" },
         { "plugin": "Agents", "min_version": "0.4.1", "reason": "badges agent-driven cars as bots" },
         { "plugin": "TimeReport", "min_version": "1.5.0", "reason": "adds a level and XP plate to each car from time tracked in the window" },
-        { "plugin": "DependencyPlugin", "min_version": "1.0.0", "reason": "a UI for managing core \"is blocked by\" links; the track reads those links and puts a barrier on blocked work either way" }
+        { "plugin": "DependencyPlugin", "min_version": "1.0.0", "reason": "a UI for managing core \"is blocked by\" links; the track reads those links and puts a barrier on blocked work either way" },
+        { "plugin": "Harbor", "min_version": "2.3.0", "reason": "provides design tokens for the race page and HUD" }
     ]
 }

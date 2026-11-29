@@ -14,7 +14,8 @@ class PluginVersionTest extends Base
         $this->assertSame($json['version'], (new Plugin($this->container))->getPluginVersion());
         $this->assertSame([], $json['requires']);
         // array_column() is [] for the silently-dropped object-map form.
-        $this->assertSame(['Presence', 'Agents', 'TimeReport', 'DependencyPlugin'], array_column($json['recommends'], 'plugin'));
+        $this->assertSame(['Presence', 'Agents', 'TimeReport', 'DependencyPlugin', 'Harbor'], array_column($json['recommends'], 'plugin'));
+        $this->assertSame('2.3.0', array_column($json['recommends'], 'min_version', 'plugin')['Harbor']);
         foreach ($json['recommends'] as $dep) {
             $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $dep['min_version']);
             $this->assertNotEmpty($dep['reason']);

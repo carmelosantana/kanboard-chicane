@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title><?= $this->text->e($title) ?></title>
+    <?php if (isset($this->app->pluginLoader->getPlugins()['Harbor']) && is_file(PLUGINS_DIR.'/Harbor/Assets/css/tokens.css')): ?>
+        <?= $this->asset->css('plugins/Harbor/Assets/css/tokens.css') ?>
+    <?php endif ?>
     <?= $this->asset->css('plugins/Chicane/Assets/css/race.css') ?>
 </head>
 <body>
