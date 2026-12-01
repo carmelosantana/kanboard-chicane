@@ -193,9 +193,9 @@ class RaceSettingsControllerTest extends Base
 
     private function post(array $values): void
     {
+        $this->loginAs(Role::PROJECT_MANAGER);
         $csrf = $this->container['token']->getCSRFToken();
-        $this->useRequest(['REQUEST_METHOD' => 'POST'], ['project_id' => $this->pid], $values + ['csrf_token' => $csrf]);
-        (new RaceSettingsController($this->container))->save();
+        $this->settingsAction('save', $values + ['csrf_token' => $csrf]);
     }
 
     private function loginAs(string $projectRole): void

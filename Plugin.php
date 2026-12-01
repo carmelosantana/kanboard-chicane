@@ -22,6 +22,12 @@ class Plugin extends Base
         $this->route->addRoute('race/:token/state.json', 'RaceShareController', 'state', 'Chicane');
         $this->route->addRoute('race/:token/summary.json', 'RaceShareController', 'summary', 'Chicane');
 
+        $this->hook->on('kit:modules', function (string $controller, ?string $plugin): array {
+            return $plugin === 'Chicane' && $controller === 'RaceSettingsController'
+                && in_array(strtolower($this->router->getAction()), ['show', 'save'], true)
+                ? ['settings'] : [];
+        });
+
         $container = $this->container;
         $this->hook->on('template:project:sidebar', ['template' => 'Chicane:project/sidebar']);
         $this->hook->on('template:project:dropdown', [

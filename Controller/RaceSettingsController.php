@@ -10,10 +10,17 @@ class RaceSettingsController extends BaseController
 {
     public function show(): void
     {
-        $project = $this->getProject();
+        $this->renderSettings($this->getProject());
+    }
+
+    private function renderSettings(array $project, ?array $values = null, array $errors = []): void
+    {
+        $settings = (new RaceSettings($this->container))->get((int) $project['id']);
         $this->response->html($this->helper->layout->project('Chicane:project/settings', [
             'project' => $project,
-            'settings' => (new RaceSettings($this->container))->get((int) $project['id']),
+            'settings' => $settings,
+            'values' => $values ?? $settings,
+            'errors' => $errors,
             'visibilities' => RaceSettings::VISIBILITY,
             'units' => RaceSettings::UNITS,
             'title' => t('Race track'),
@@ -23,12 +30,23 @@ class RaceSettingsController extends BaseController
     public function save(): void
     {
         $project = $this->postedProject();
-        $values = $this->request->getValues();
-        $ok = (new RaceSettings($this->container))->save((int) $project['id'], [
-            'visibility' => $values['visibility'] ?? '',
-            'window_days' => $values['window_days'] ?? '',
-            'units' => $values['units'] ?? '',
-        ]);
+        $fields = ['visibility' => '', 'window_days' => '', 'units' => ''];
+        $values = array_intersect_key($this->request->getValues(), $fields) + $fields;
+        $errors = [];
+        if (! in_array($values['visibility'], RaceSettings::VISIBILITY, true)) {
+            $errors['visibility'] = t('Choose a visibility option.');
+        }
+        if (! is_numeric($values['window_days'])) {
+            $errors['window_days'] = t('Enter the window in days.');
+        }
+        if (! in_array($values['units'], RaceSettings::UNITS, true)) {
+            $errors['units'] = t('Choose a unit of distance.');
+        }
+        if ($errors !== []) {
+            $this->renderSettings($project, $values, $errors);
+            return;
+        }
+        $ok = (new RaceSettings($this->container))->save((int) $project['id'], $values);
         $ok ? $this->flash->success(t('Race track settings saved.')) : $this->flash->failure(t('Unable to save the race track settings.'));
         $this->redirectToShow($project);
     }
