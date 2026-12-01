@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 1.2.0 — 2026-12-01
 
 - Race track project settings use Harbor’s settings kit when Harbor is available.
 - Replacing the race share link asks for confirmation first.
