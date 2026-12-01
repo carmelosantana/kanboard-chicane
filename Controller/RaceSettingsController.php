@@ -33,9 +33,25 @@ class RaceSettingsController extends BaseController
         $this->redirectToShow($project);
     }
 
+    public function confirmRotate(): void
+    {
+        if ($this->request->getMethod() !== 'GET') {
+            throw new AccessForbiddenException();
+        }
+        $this->response->html($this->template->render('Chicane:project/rotate_confirm', [
+            'project' => $this->getProject(),
+        ]));
+    }
+
     public function rotate(): void
     {
         $project = $this->postedProject();
+        if ($this->request->getRawValue('confirmed') !== '1') {
+            $this->flash->failure(t('Nothing changed: confirm to replace the share link.'));
+            $this->redirectToShow($project);
+            return;
+        }
+
         try {
             (new RaceSettings($this->container))->rotateToken((int) $project['id']);
             $this->flash->success(t('Share link replaced. The old link no longer works.'));

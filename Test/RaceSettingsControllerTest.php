@@ -2,8 +2,11 @@
 require_once 'tests/units/Base.php';
 
 use KanboardTests\units\Base;
+use Kanboard\Core\Controller\AccessForbiddenException;
 use Kanboard\Core\Http\Request;
 use Kanboard\Core\Http\Response;
+use Kanboard\Core\Security\Role;
+use Kanboard\Middleware\ProjectAuthorizationMiddleware;
 use Kanboard\Model\ProjectModel;
 use Kanboard\Plugin\Chicane\Controller\RaceSettingsController;
 use Kanboard\Plugin\Chicane\Controller\RaceShareController;
@@ -70,6 +73,72 @@ class RaceSettingsControllerTest extends Base
         }
     }
 
+    public function testConfirmRotateNamesTheConsequenceAndPostsConfirmed(): void
+    {
+        $this->loginAs(Role::PROJECT_MANAGER);
+        $before = $this->settings->get($this->pid);
+        $query = 'project_id='.$this->pid;
+        $this->useRequest(
+            ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/chicane/settings/rotate/confirm?'.$query, 'QUERY_STRING' => $query],
+            ['project_id' => $this->pid],
+            []
+        );
+        $this->container['router']->dispatch();
+        $this->assertSame('confirmRotate', $this->container['router']->getAction());
+        (new ProjectAuthorizationMiddleware($this->container))->execute();
+        (new RaceSettingsController($this->container))->confirmRotate();
+        $html = $this->container['response']->body;
+        $this->assertSame($before, $this->settings->get($this->pid));
+        $this->assertStringContainsString('People outside the project lose the old link at once; share the new one with anyone who should keep watching.', $html);
+
+        $document = \Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $form = $document->querySelector('.confirm form[method="post"]');
+        $this->assertNotNull($form);
+        $this->assertSame('/?controller=RaceSettingsController&action=rotate&plugin=Chicane&project_id='.$this->pid, $form->getAttribute('action'));
+        $this->assertNull($form->querySelector('input:not([type="hidden"])'));
+        $csrf = $form->querySelector('input[type="hidden"][name="csrf_token"]')?->getAttribute('value');
+        $this->assertNotEmpty($csrf);
+        $confirmed = $form->querySelector('input[type="hidden"][name="confirmed"]')?->getAttribute('value');
+        $this->assertSame('1', $confirmed);
+
+        $this->settingsAction('rotate', ['csrf_token' => $csrf, 'confirmed' => $confirmed]);
+        $this->assertNotSame($before['token'], $this->settings->get($this->pid)['token']);
+        $this->assertSame(['off', 30, 'subtask'], $this->saved());
+    }
+
+    public function testRotateRefusesWithoutConfirmation(): void
+    {
+        $this->loginAs(Role::PROJECT_MANAGER);
+        $before = $this->settings->get($this->pid);
+        $csrf = $this->container['token']->getCSRFToken();
+        $this->settingsAction('rotate', ['csrf_token' => $csrf]);
+        $this->assertSame($before, $this->settings->get($this->pid));
+
+        $this->assertSettingsActionForbidden('rotate', ['csrf_token' => $csrf, 'confirmed' => '1'], $before, 'GET');
+    }
+
+    public function testSaveRefusesANonManager(): void
+    {
+        $this->loginAs(Role::PROJECT_MEMBER);
+        $before = $this->settings->get($this->pid);
+        $csrf = $this->container['token']->getCSRFToken();
+        $this->assertSettingsActionForbidden('save', [
+            'csrf_token' => $csrf, 'visibility' => 'public', 'window_days' => '14', 'units' => 'complexity',
+        ], $before);
+        $this->assertSettingsActionForbidden('rotate', ['csrf_token' => $csrf, 'confirmed' => '1'], $before);
+        $this->assertSettingsActionForbidden('confirmRotate', [], $before, 'GET');
+    }
+
+    public function testSaveRefusesAMissingCsrfToken(): void
+    {
+        $this->loginAs(Role::PROJECT_MANAGER);
+        $before = $this->settings->get($this->pid);
+        $this->assertSettingsActionForbidden('save', [
+            'visibility' => 'public', 'window_days' => '14', 'units' => 'complexity',
+        ], $before);
+        $this->assertSettingsActionForbidden('rotate', ['confirmed' => '1'], $before);
+    }
+
     public function testSummaryEndpointFollowsUnits(): void
     {
         $token = $this->settings->get($this->pid)['token'];
@@ -127,6 +196,34 @@ class RaceSettingsControllerTest extends Base
         $csrf = $this->container['token']->getCSRFToken();
         $this->useRequest(['REQUEST_METHOD' => 'POST'], ['project_id' => $this->pid], $values + ['csrf_token' => $csrf]);
         (new RaceSettingsController($this->container))->save();
+    }
+
+    private function loginAs(string $projectRole): void
+    {
+        $userId = $this->container['userModel']->create(['username' => $projectRole, 'role' => Role::APP_USER]);
+        $this->assertTrue($this->container['projectUserRoleModel']->addUser($this->pid, $userId, $projectRole));
+        $this->container['userSession']->initialize($this->container['userModel']->getById($userId));
+    }
+
+    private function settingsAction(string $action, array $post, string $method = 'POST'): void
+    {
+        $this->useRequest(['REQUEST_METHOD' => $method], [
+            'controller' => 'RaceSettingsController', 'action' => $action,
+            'plugin' => 'Chicane', 'project_id' => $this->pid,
+        ], $post);
+        $this->container['router']->dispatch();
+        (new ProjectAuthorizationMiddleware($this->container))->execute();
+        (new RaceSettingsController($this->container))->$action();
+    }
+
+    private function assertSettingsActionForbidden(string $action, array $post, array $before, string $method = 'POST'): void
+    {
+        try {
+            $this->settingsAction($action, $post, $method);
+            $this->fail($action.' should be forbidden');
+        } catch (AccessForbiddenException) {
+            $this->assertSame($before, $this->settings->get($this->pid));
+        }
     }
 
     private function page(): string

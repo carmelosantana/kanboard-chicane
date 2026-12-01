@@ -56,9 +56,6 @@ $summaryUrl = $this->url->to('RaceShareController', 'summary', $shareParams, '',
     <p class="alert"><?= t('The links appear when visibility is Public or Map only.') ?></p>
 <?php endif ?>
 
-<form method="post" action="<?= $this->url->href('RaceSettingsController', 'rotate', ['plugin' => 'Chicane', 'project_id' => $project['id']]) ?>">
-    <?= $this->form->csrf() ?>
-    <div class="form-actions">
-        <button type="submit" class="btn btn-red"><?= t('Replace share link') ?></button>
-    </div>
-</form>
+<div class="form-actions">
+    <?= $this->modal->confirm('refresh', t('Replace share link…'), 'RaceSettingsController', 'confirmRotate', ['plugin' => 'Chicane', 'project_id' => $project['id']]) ?>
+</div>

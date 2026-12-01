@@ -14,6 +14,7 @@ class Plugin extends Base
 
         $this->route->addRoute('chicane/settings/save', 'RaceSettingsController', 'save', 'Chicane');
         $this->route->addRoute('chicane/settings/rotate', 'RaceSettingsController', 'rotate', 'Chicane');
+        $this->route->addRoute('chicane/settings/rotate/confirm', 'RaceSettingsController', 'confirmRotate', 'Chicane');
         $this->route->addRoute('chicane/settings/:project_id', 'RaceSettingsController', 'show', 'Chicane');
         $this->route->addRoute('chicane/:project_id', 'RaceController', 'show', 'Chicane');
         $this->route->addRoute('chicane/:project_id/state.json', 'RaceController', 'state', 'Chicane');
