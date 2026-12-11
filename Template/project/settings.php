@@ -122,7 +122,9 @@ $routeParams = ['plugin' => 'Chicane', 'project_id' => $project['id']];
                 <?php endforeach ?>
             </div>
         <?php else: ?>
-            <p class="alert"><?= t('The links appear when visibility is Public or Map only.') ?></p>
+            <div data-part="body">
+                <p class="form-help"><?= t('The links appear when visibility is Public or Map only.') ?></p>
+            </div>
         <?php endif ?>
     </section>
 
@@ -133,7 +135,7 @@ $routeParams = ['plugin' => 'Chicane', 'project_id' => $project['id']];
                 <span data-part="label"><?= t('Share link') ?></span>
                 <p class="form-help" data-part="desc"><?= t('Replacing the share link also replaces the Summary JSON link.') ?></p>
                 <div data-part="control">
-                    <?= $this->modal->confirm('refresh', t('Replace share link…'), 'RaceSettingsController', 'confirmRotate', $routeParams) ?>
+                    <?= $this->url->icon('refresh', t('Replace share link…'), 'RaceSettingsController', 'confirmRotate', $routeParams, false, 'js-modal-confirm btn btn-red') ?>
                 </div>
             </div>
         </div>
