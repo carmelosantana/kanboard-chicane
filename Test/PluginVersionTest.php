@@ -10,7 +10,7 @@ class PluginVersionTest extends Base
     public function testVersionIsAlignedAt101(): void
     {
         $json = json_decode(file_get_contents(__DIR__.'/../plugin.json'), true);
-        $this->assertSame('1.2.0', $json['version']);
+        $this->assertSame('1.2.1', $json['version']);
         $this->assertSame($json['version'], (new Plugin($this->container))->getPluginVersion());
         $this->assertSame([], $json['requires']);
         // array_column() is [] for the silently-dropped object-map form.
